@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-forest-950: #091B13;
+  --color-forest-900: #113224;
+  --color-forest-800: #184532;
+  --color-forest-700: #225C43;
+  --color-charcoal: #161917;
+  --color-stone-canvas: #FAF9F6;
+  --color-stone-surface: #F2F0EA;
+  --color-stone-border: #DFDCD3;
+  --color-brass-600: #A37E2C;
+  --color-brass-500: #B8943F;
+  --color-brass-400: #D2B262;
+  --color-solar: #C98B1E;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-stone-canvas);
+    color: var(--color-charcoal);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+
+.hero-ken-burns {
+  animation: sb-subtle-zoom 22s ease-out forwards;
+}
+
+@keyframes sb-subtle-zoom {
+  from {
+    transform: scale(1.0);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+
+.fade-up-enter {
+  animation: sb-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sb-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

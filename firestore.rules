@@ -1,0 +1,392 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.@]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'solarbhavan@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isAuthorizedInvestor() {
+      return isVerifiedUser() && (
+        isAdmin() ||
+        (
+          request.auth.token.email is string &&
+          exists(/databases/$(database)/documents/authorizedInvestors/$(request.auth.token.email.lower())) &&
+          get(/databases/$(database)/documents/authorizedInvestors/$(request.auth.token.email.lower())).data.active == true
+        )
+      );
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isOptNumber(data, field) {
+      return !(field in data) || (data[field] is int || data[field] is float);
+    }
+
+    // Validation Blueprints
+    function isValidSettings(data) {
+      return data.keys().hasAll(['propertyName', 'address', 'phonePrimary', 'updatedAt'])
+        && data.keys().hasOnly([
+          'propertyName', 'tagline', 'address', 'phonePrimary', 'phoneSecondary',
+          'whatsappNumber', 'whatsappConfirmed', 'contactEmail', 'websiteUrl', 'mapsUrl',
+          'substantiatedSuperlative', 'totalAreaApprox', 'floorAreaApprox',
+          'floorsCount', 'staircasesCount', 'liftsCount', 'parkStatusNote',
+          'investorValuation', 'investorRequirement', 'investorOwnershipInfo',
+          'investorRentalIncome', 'investorOperatingExpenses', 'investorOccupancy',
+          'investorMaintenanceCosts', 'investorProjectedPerformance', 'investorPackUrl',
+          'solarCapacityKw', 'solarDailyGeneration', 'solarMonthlyGeneration',
+          'solarConsumption', 'solarSavings', 'solarEnvironmentalImpact', 'updatedAt'
+        ])
+        && data.propertyName is string && data.propertyName.size() > 0 && data.propertyName.size() <= 120
+        && data.address is string && data.address.size() > 0 && data.address.size() <= 300
+        && data.phonePrimary is string && data.phonePrimary.size() > 0 && data.phonePrimary.size() <= 30
+        && isOptString(data, 'tagline', 200)
+        && isOptString(data, 'phoneSecondary', 30)
+        && isOptString(data, 'whatsappNumber', 30)
+        && isOptBool(data, 'whatsappConfirmed')
+        && isOptString(data, 'contactEmail', 160)
+        && isOptString(data, 'websiteUrl', 200)
+        && isOptString(data, 'mapsUrl', 300)
+        && isOptBool(data, 'substantiatedSuperlative')
+        && isOptString(data, 'totalAreaApprox', 80)
+        && isOptString(data, 'floorAreaApprox', 80)
+        && isOptNumber(data, 'floorsCount')
+        && isOptNumber(data, 'staircasesCount')
+        && isOptNumber(data, 'liftsCount')
+        && isOptString(data, 'parkStatusNote', 400)
+        && isOptString(data, 'investorValuation', 120)
+        && isOptString(data, 'investorRequirement', 120)
+        && isOptString(data, 'investorOwnershipInfo', 300)
+        && isOptString(data, 'investorRentalIncome', 120)
+        && isOptString(data, 'investorOperatingExpenses', 120)
+        && isOptString(data, 'investorOccupancy', 120)
+        && isOptString(data, 'investorMaintenanceCosts', 120)
+        && isOptString(data, 'investorProjectedPerformance', 300)
+        && isOptString(data, 'investorPackUrl', 500)
+        && isOptString(data, 'solarCapacityKw', 80)
+        && isOptString(data, 'solarDailyGeneration', 80)
+        && isOptString(data, 'solarMonthlyGeneration', 80)
+        && isOptString(data, 'solarConsumption', 80)
+        && isOptString(data, 'solarSavings', 80)
+        && isOptString(data, 'solarEnvironmentalImpact', 200)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidFloor(data) {
+      return data.keys().hasAll(['order', 'name', 'availabilityStatus', 'updatedAt'])
+        && data.keys().hasOnly([
+          'order', 'name', 'shortLabel', 'totalFloorArea', 'advertisedArea',
+          'availableArea', 'occupiedArea', 'availabilityStatus', 'suitableCategories',
+          'description', 'floorPlanUrl', 'photoUrl', 'rentalRateNote', 'updatedAt'
+        ])
+        && (data.order is int || data.order is float) && data.order >= 0 && data.order <= 20
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 80
+        && data.availabilityStatus in ['Available', 'Partially Available', 'Reserved', 'Occupied', 'Enquire for Details']
+        && isOptString(data, 'shortLabel', 30)
+        && isOptString(data, 'totalFloorArea', 120)
+        && isOptString(data, 'advertisedArea', 120)
+        && isOptString(data, 'availableArea', 120)
+        && isOptString(data, 'occupiedArea', 120)
+        && isOptString(data, 'suitableCategories', 500)
+        && isOptString(data, 'description', 800)
+        && isOptString(data, 'floorPlanUrl', 500)
+        && isOptString(data, 'photoUrl', 500)
+        && isOptString(data, 'rentalRateNote', 200)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCompany(data) {
+      return data.keys().hasAll(['name', 'category', 'description', 'order', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'category', 'description', 'activities', 'websiteUrl',
+          'logoUrl', 'photoUrl', 'floorLocation', 'verified', 'order', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 140
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 100
+        && data.description is string && data.description.size() > 0 && data.description.size() <= 1000
+        && (data.order is int || data.order is float)
+        && isOptString(data, 'activities', 600)
+        && isOptString(data, 'websiteUrl', 300)
+        && isOptString(data, 'logoUrl', 500)
+        && isOptString(data, 'photoUrl', 500)
+        && isOptString(data, 'floorLocation', 100)
+        && isOptBool(data, 'verified')
+        && data.updatedAt == request.time;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll(['funnel', 'name', 'phone', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'funnel', 'name', 'organization', 'phone', 'email', 'category',
+          'preferredFloor', 'requiredArea', 'expectedDate', 'investmentInterest',
+          'message', 'status', 'followUpDate', 'notes', 'contactHistory',
+          'createdAt', 'updatedAt'
+        ])
+        && data.funnel in ['investor', 'commercial', 'startup', 'partnership']
+        && data.name is string && data.name.size() > 1 && data.name.size() <= 140
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+        && data.status in ['New', 'Contacted', 'Follow-up Required', 'Qualified', 'Negotiation', 'Converted', 'Closed']
+        && isOptString(data, 'organization', 160)
+        && isOptString(data, 'email', 160)
+        && isOptString(data, 'category', 120)
+        && isOptString(data, 'preferredFloor', 80)
+        && isOptString(data, 'requiredArea', 80)
+        && isOptString(data, 'expectedDate', 60)
+        && isOptString(data, 'investmentInterest', 140)
+        && isOptString(data, 'message', 2000)
+        && isOptString(data, 'followUpDate', 40)
+        && isOptString(data, 'notes', 2000)
+        && isOptString(data, 'contactHistory', 3000)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNews(data) {
+      return data.keys().hasAll(['title', 'kind', 'summary', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'kind', 'summary', 'body', 'dateLabel', 'imageUrl',
+          'published', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.kind in ['News', 'Announcement', 'Story', 'Sustainability']
+        && data.summary is string && data.summary.size() > 0 && data.summary.size() <= 600
+        && data.published is bool
+        && isOptString(data, 'body', 4000)
+        && isOptString(data, 'dateLabel', 60)
+        && isOptString(data, 'imageUrl', 500)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll(['title', 'eventStatus', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'dateLabel', 'location', 'description', 'eventStatus',
+          'published', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.eventStatus in ['Planned', 'Registration Open', 'Completed']
+        && data.published is bool
+        && isOptString(data, 'dateLabel', 80)
+        && isOptString(data, 'location', 160)
+        && isOptString(data, 'description', 1200)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidEventRegistration(data) {
+      return data.keys().hasAll(['eventId', 'name', 'phone', 'createdAt'])
+        && data.keys().hasOnly(['eventId', 'eventTitle', 'name', 'organization', 'phone', 'email', 'createdAt'])
+        && isValidId(data.eventId)
+        && data.name is string && data.name.size() > 1 && data.name.size() <= 140
+        && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40
+        && isOptString(data, 'eventTitle', 200)
+        && isOptString(data, 'organization', 160)
+        && isOptString(data, 'email', 160)
+        && data.createdAt == request.time;
+    }
+
+    function isValidMedia(data) {
+      return data.keys().hasAll(['title', 'category', 'mediaType', 'url', 'authentic', 'order', 'createdAt'])
+        && data.keys().hasOnly(['title', 'category', 'mediaType', 'url', 'caption', 'authentic', 'order', 'createdAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.category in [
+          'Building Exterior', 'Architectural Elevation', 'Commercial Interiors',
+          'Individual Floors', 'Staircases and Lift', 'Surrounding Location',
+          'Solar Infrastructure', 'Aerial Photography'
+        ]
+        && data.mediaType in ['image', 'video', 'panorama']
+        && data.url is string && data.url.size() > 0 && data.url.size() <= 500
+        && data.authentic is bool
+        && (data.order is int || data.order is float)
+        && isOptString(data, 'caption', 400)
+        && data.createdAt == request.time;
+    }
+
+    function isValidInvestorDoc(data) {
+      return data.keys().hasAll(['title', 'category', 'verified', 'accessLevel', 'uploadedAt'])
+        && data.keys().hasOnly(['title', 'category', 'summary', 'documentUrl', 'verified', 'accessLevel', 'uploadedAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && data.category in [
+          'Ownership Information', 'Property Documentation', 'Building Plans',
+          'Applicable Approvals', 'Relevant Licences', 'Financial Information',
+          'Investment Structure', 'Technical Documentation'
+        ]
+        && data.verified is bool
+        && data.accessLevel in ['authorized', 'admin']
+        && isOptString(data, 'summary', 600)
+        && isOptString(data, 'documentUrl', 500)
+        && data.uploadedAt == request.time;
+    }
+
+    function isValidAuthorizedInvestor(data) {
+      return data.keys().hasAll(['email', 'active', 'grantedAt'])
+        && data.keys().hasOnly(['email', 'name', 'organization', 'active', 'grantedAt'])
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 160
+        && data.active is bool
+        && isOptString(data, 'name', 140)
+        && isOptString(data, 'organization', 160)
+        && data.grantedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 160
+        && data.role in ['admin', 'editor']
+        && data.createdAt == request.time;
+    }
+
+    // 1. Site Settings (public read, admin write)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(settingId) && isValidSettings(incoming());
+      allow update: if isAdmin() && isValidId(settingId) && isValidSettings(incoming());
+      allow delete: if false;
+    }
+
+    // 2. Floors (public read, admin write)
+    match /floors/{floorId} {
+      allow get: if isValidId(floorId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(floorId) && isValidFloor(incoming());
+      allow update: if isAdmin() && isValidId(floorId) && isValidFloor(incoming());
+      allow delete: if isAdmin() && isValidId(floorId);
+    }
+
+    // 3. Resident Companies (public read, admin write)
+    match /companies/{companyId} {
+      allow get: if isValidId(companyId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(companyId) && isValidCompany(incoming());
+      allow update: if isAdmin() && isValidId(companyId) && isValidCompany(incoming());
+      allow delete: if isAdmin() && isValidId(companyId);
+    }
+
+    // 4. Enquiries / CRM Leads (public create strictly as New; PII strictly admin read/manage)
+    match /enquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time
+        && (!('notes' in incoming()) || incoming().notes == '')
+        && (!('contactHistory' in incoming()) || incoming().contactHistory == '')
+        && (!('followUpDate' in incoming()) || incoming().followUpDate == '');
+      allow update: if isAdmin()
+        && isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().funnel == existing().funnel
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'followUpDate', 'notes', 'contactHistory', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    // 5. News & Stories (public sees published; admin sees all)
+    match /news/{newsId} {
+      allow get: if isValidId(newsId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(newsId) && isValidNews(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(newsId) && isValidNews(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(newsId);
+    }
+
+    // 6. Business Forum Events (public sees published; admin sees all)
+    match /events/{eventId} {
+      allow get: if isValidId(eventId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin() && isValidId(eventId) && isValidEvent(incoming()) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(eventId) && isValidEvent(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // 7. Event Registrations (public create with parent event existence check; admin reads PII)
+    match /eventRegistrations/{registrationId} {
+      allow get: if isAdmin() && isValidId(registrationId);
+      allow list: if isAdmin();
+      allow create: if isValidId(registrationId)
+        && isValidEventRegistration(incoming())
+        && exists(/databases/$(database)/documents/events/$(incoming().eventId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(registrationId);
+    }
+
+    // 8. Media Gallery (public read, admin write)
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(mediaId) && isValidMedia(incoming());
+      allow update: if isAdmin() && isValidId(mediaId) && isValidMedia(incoming());
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // 9. Confidential Investor Documents (strictly controlled access)
+    match /investorDocs/{docId} {
+      allow get: if isValidId(docId) && (
+        isAdmin() ||
+        (isAuthorizedInvestor() && resource.data.accessLevel == 'authorized')
+      );
+      allow list: if isAdmin() || (isAuthorizedInvestor() && resource.data.accessLevel == 'authorized');
+      allow create: if isAdmin() && isValidId(docId) && isValidInvestorDoc(incoming());
+      allow update: if isAdmin() && isValidId(docId) && isValidInvestorDoc(incoming());
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+
+    // 10. Authorized Investor Allowlist (self check or admin manage)
+    match /authorizedInvestors/{investorId} {
+      allow get: if isValidId(investorId) && (
+        isAdmin() ||
+        (isVerifiedUser() && request.auth.token.email.lower() == investorId.lower())
+      );
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(investorId) && isValidAuthorizedInvestor(incoming());
+      allow update: if isAdmin() && isValidId(investorId) && isValidAuthorizedInvestor(incoming());
+      allow delete: if isAdmin() && isValidId(investorId);
+    }
+
+    // 11. Admins Registry
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming());
+      allow update: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming());
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global editable property, contact, investor metrics, and solar performance settings.",
+      "type": "object",
+      "properties": {
+        "propertyName": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 300 },
+        "phonePrimary": { "type": "string", "maxLength": 30 },
+        "phoneSecondary": { "type": "string", "maxLength": 30 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "whatsappConfirmed": { "type": "boolean" },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "websiteUrl": { "type": "string", "maxLength": 200 },
+        "mapsUrl": { "type": "string", "maxLength": 300 },
+        "substantiatedSuperlative": { "type": "boolean" },
+        "totalAreaApprox": { "type": "string", "maxLength": 80 },
+        "floorAreaApprox": { "type": "string", "maxLength": 80 },
+        "floorsCount": { "type": "number" },
+        "staircasesCount": { "type": "number" },
+        "liftsCount": { "type": "number" },
+        "parkStatusNote": { "type": "string", "maxLength": 400 },
+        "investorValuation": { "type": "string", "maxLength": 120 },
+        "investorRequirement": { "type": "string", "maxLength": 120 },
+        "investorOwnershipInfo": { "type": "string", "maxLength": 300 },
+        "investorRentalIncome": { "type": "string", "maxLength": 120 },
+        "investorOperatingExpenses": { "type": "string", "maxLength": 120 },
+        "investorOccupancy": { "type": "string", "maxLength": 120 },
+        "investorMaintenanceCosts": { "type": "string", "maxLength": 120 },
+        "investorProjectedPerformance": { "type": "string", "maxLength": 300 },
+        "investorPackUrl": { "type": "string", "maxLength": 500 },
+        "solarCapacityKw": { "type": "string", "maxLength": 80 },
+        "solarDailyGeneration": { "type": "string", "maxLength": 80 },
+        "solarMonthlyGeneration": { "type": "string", "maxLength": 80 },
+        "solarConsumption": { "type": "string", "maxLength": 80 },
+        "solarSavings": { "type": "string", "maxLength": 80 },
+        "solarEnvironmentalImpact": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["propertyName", "address", "phonePrimary", "updatedAt"]
+    },
+    "Floor": {
+      "title": "Floor",
+      "description": "Administrator-editable floor configuration and availability status.",
+      "type": "object",
+      "properties": {
+        "order": { "type": "number" },
+        "name": { "type": "string", "maxLength": 80 },
+        "shortLabel": { "type": "string", "maxLength": 30 },
+        "totalFloorArea": { "type": "string", "maxLength": 120 },
+        "advertisedArea": { "type": "string", "maxLength": 120 },
+        "availableArea": { "type": "string", "maxLength": 120 },
+        "occupiedArea": { "type": "string", "maxLength": 120 },
+        "availabilityStatus": {
+          "type": "string",
+          "enum": ["Available", "Partially Available", "Reserved", "Occupied", "Enquire for Details"]
+        },
+        "suitableCategories": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 800 },
+        "floorPlanUrl": { "type": "string", "maxLength": 500 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "rentalRateNote": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["order", "name", "availabilityStatus", "updatedAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "Verified resident enterprise in the Solar Bhavan business ecosystem.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "activities": { "type": "string", "maxLength": 600 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "floorLocation": { "type": "string", "maxLength": 100 },
+        "verified": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "description", "order", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Lead submission across investor, commercial, startup, or partnership funnels. Contains PII; readable strictly by admins.",
+      "type": "object",
+      "properties": {
+        "funnel": {
+          "type": "string",
+          "enum": ["investor", "commercial", "startup", "partnership"]
+        },
+        "name": { "type": "string", "maxLength": 140 },
+        "organization": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 120 },
+        "preferredFloor": { "type": "string", "maxLength": 80 },
+        "requiredArea": { "type": "string", "maxLength": 80 },
+        "expectedDate": { "type": "string", "maxLength": 60 },
+        "investmentInterest": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Follow-up Required", "Qualified", "Negotiation", "Converted", "Closed"]
+        },
+        "followUpDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "contactHistory": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["funnel", "name", "phone", "status", "createdAt", "updatedAt"]
+    },
+    "NewsItem": {
+      "title": "NewsItem",
+      "description": "Published news, updates, announcements, or verified stories.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "kind": { "type": "string", "enum": ["News", "Announcement", "Story", "Sustainability"] },
+        "summary": { "type": "string", "maxLength": 600 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "kind", "summary", "published", "createdAt", "updatedAt"]
+    },
+    "EventItem": {
+      "title": "EventItem",
+      "description": "Solar Bhavan Business Forum event listing.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "dateLabel": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "eventStatus": { "type": "string", "enum": ["Planned", "Registration Open", "Completed"] },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "eventStatus", "published", "createdAt", "updatedAt"]
+    },
+    "EventRegistration": {
+      "title": "EventRegistration",
+      "description": "Public registration for a Business Forum event. Contains PII; readable strictly by admins.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 128 },
+        "eventTitle": { "type": "string", "maxLength": 200 },
+        "name": { "type": "string", "maxLength": 140 },
+        "organization": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "name", "phone", "createdAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Authentic photo, video, or walkthrough asset in the property gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Building Exterior",
+            "Architectural Elevation",
+            "Commercial Interiors",
+            "Individual Floors",
+            "Staircases and Lift",
+            "Surrounding Location",
+            "Solar Infrastructure",
+            "Aerial Photography"
+          ]
+        },
+        "mediaType": { "type": "string", "enum": ["image", "video", "panorama"] },
+        "url": { "type": "string", "maxLength": 500 },
+        "caption": { "type": "string", "maxLength": 400 },
+        "authentic": { "type": "boolean" },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "mediaType", "url", "authentic", "order", "createdAt"]
+    },
+    "InvestorDocument": {
+      "title": "InvestorDocument",
+      "description": "Controlled investor transparency document. Accessible only to authorized investors or admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Ownership Information",
+            "Property Documentation",
+            "Building Plans",
+            "Applicable Approvals",
+            "Relevant Licences",
+            "Financial Information",
+            "Investment Structure",
+            "Technical Documentation"
+          ]
+        },
+        "summary": { "type": "string", "maxLength": 600 },
+        "documentUrl": { "type": "string", "maxLength": 500 },
+        "verified": { "type": "boolean" },
+        "accessLevel": { "type": "string", "enum": ["authorized", "admin"] },
+        "uploadedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "verified", "accessLevel", "uploadedAt"]
+    },
+    "AuthorizedInvestor": {
+      "title": "AuthorizedInvestor",
+      "description": "Allowlist of investors authorized to view Transparency Centre documents.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 140 },
+        "organization": { "type": "string", "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "active", "grantedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin", "editor"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable global site settings; admin writable."
+    },
+    "/floors/{floorId}": {
+      "schema": { "$ref": "#/entities/Floor" },
+      "description": "Publicly readable floor configurations; admin writable."
+    },
+    "/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Publicly readable resident business ecosystem profiles; admin writable."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Publicly creatable enquiry leads with strict validation; strictly admin readable/updatable/deletable."
+    },
+    "/news/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsItem" },
+      "description": "Published news items publicly readable; admin manages all."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/EventItem" },
+      "description": "Published Business Forum events publicly readable; admin manages all."
+    },
+    "/eventRegistrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/EventRegistration" },
+      "description": "Publicly creatable event registrations with event existence check; admin readable."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Publicly readable property gallery items; admin writable."
+    },
+    "/investorDocs/{docId}": {
+      "schema": { "$ref": "#/entities/InvestorDocument" },
+      "description": "Confidential investor documents restricted to authorized investors and admins."
+    },
+    "/authorizedInvestors/{investorId}": {
+      "schema": { "$ref": "#/entities/AuthorizedInvestor" },
+      "description": "Authorized investor allowlist keyed by lowercase email; readable by self or admin."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role records keyed by Auth UID."
+    }
+  }
+}

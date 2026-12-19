@@ -1,0 +1,6 @@
+{
+  "name": "Solar Bhavan Palakkad",
+  "description": "A solar-powered elevated commercial building and sustainable business destination in the heart of Palakkad, Kerala.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
